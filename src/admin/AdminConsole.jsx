@@ -125,6 +125,7 @@ export default function AdminConsole(){
           <label>페이지 제목<textarea value={page.title} onChange={event=>pageUpdate('title',event.target.value)}/></label>
           <label>소개 문구<textarea value={page.description} onChange={event=>pageUpdate('description',event.target.value)}/></label>
           <label>버튼 문구<input value={page.button} onChange={event=>pageUpdate('button',event.target.value)}/></label>
+          {selected==='picnico'&&<label>네이버 예약 링크<input type="url" value={page.bookingUrl} onChange={event=>pageUpdate('bookingUrl',event.target.value)} placeholder="https://booking.naver.com/…"/></label>}
           <label>이미지 대체 텍스트<input value={page.alt} onChange={event=>pageUpdate('alt',event.target.value)} placeholder="이미지를 설명해 주세요"/></label>
           <Media value={page.image} alt={page.alt} onChange={value=>pageUpdate('image',value)}/>
         </section>

@@ -1,11 +1,13 @@
 import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowRight,Check,Leaf,Send} from 'lucide-react';
+import {ArrowRight,Check} from 'lucide-react';
 import {Layout,Link} from './components/Layout';
 import {business,solutions,partners} from './data/site';
 import {contentRepository,mergeContent} from './services/contentRepository';
 import AdminConsole from './admin/AdminConsole';
+import Picnico from './components/Picnico';
 import './styles.css';
+import './home.css';
 
 function usePath(){
   const [path,setPath]=useState(location.pathname);
@@ -29,10 +31,6 @@ function usePublishedContent(){
   return content;
 }
 
-function Placeholder(){
-  return <div className="placeholder"><Leaf size={25}/><span>자료 입력 필요</span><small>관리자에서 실제 콘텐츠를 추가할 수 있습니다.</small></div>;
-}
-
 function Hero({page,eyebrow='FIRSTFARM'}){
   return <section className="page-hero" style={page.image?{backgroundImage:`linear-gradient(#143c32d9,#143c32b3),url(${page.image})`,backgroundSize:'cover',backgroundPosition:'center'}:{}}>
     <div>
@@ -46,9 +44,9 @@ function Hero({page,eyebrow='FIRSTFARM'}){
 function Home({pages}){
   const h=pages.home;
   return <>
-    <section className="hero">
+    <section className="home-hero">
       <div className="hero-copy">
-        <p className="eyebrow">AGRICULTURE · TECHNOLOGY · CONNECTION</p>
+        <p className="home-hero-brand">퍼스트팜</p>
         <h1>{h.title.split('\n').map((line,index)=><React.Fragment key={index}>{index===1?<em>{line}</em>:line}{index===0&&<br/>}</React.Fragment>)}</h1>
         <p className="lead">{h.description}</p>
         <div className="actions">
@@ -56,11 +54,13 @@ function Home({pages}){
           <Link className="text-btn" to="/solutions">교육 솔루션 살펴보기<ArrowRight size={17}/></Link>
         </div>
       </div>
-      <div className="farm-art" style={h.image?{backgroundImage:`linear-gradient(#143c3299,#143c3255),url(${h.image})`,backgroundSize:'cover',backgroundPosition:'center'}:{}}>
-        {!h.image&&<><div className="sun"/><div className="window"><i/><i/><i/><i/></div><div className="rack"><b/><b/><b/></div><div className="plants">{Array.from({length:12}).map((_,i)=><span key={i}/>)}</div></>}
-        <div className="tag">SMART AGRI<br/><small>{h.alt||'connected farming'}</small></div>
-      </div>
+      <figure className="home-hero-photo">
+        <img src={h.image||'/images/greenhouse.webp'} alt={h.image?h.alt:'햇빛이 드는 온실에 자라는 푸른 채소'} fetchPriority="high"/>
+        {!h.image&&<figcaption>AI 연출 이미지</figcaption>}
+      </figure>
     </section>
+
+    {pages.picnico.visible&&<Picnico page={pages.picnico} teaser/>}
 
     {pages.about.visible&&<section className="intro wrap">
       <p className="eyebrow">ABOUT FIRSTFARM</p>
@@ -88,37 +88,52 @@ function Home({pages}){
 
 function Listing({page,type}){
   const items=type==='business'?business:type==='solutions'?solutions:type==='partnership'?partners:[];
-  return <><Hero page={page} eyebrow={page.name.toUpperCase()}/><section className="wrap section">{items.length?<div className="cards cards-four">{items.map((item,index)=><article key={item.slug||item.title}><span>0{index+1}</span><h3>{item.title}</h3><p>{item.summary||item.text||'현장에 맞는 협력과 운영 구조를 함께 설계합니다.'}</p>{item.items&&<ul>{item.items.map(text=><li key={text}>{text}</li>)}</ul>}</article>)}</div>:<Placeholder/>}</section></>;
+  return <><Hero page={page} eyebrow={page.name}/><section className="wrap section"><div className="cards cards-four">{items.map((item,index)=><article key={item.slug||item.title}><span>0{index+1}</span><h3>{item.title}</h3>{(item.summary||item.text)&&<p>{item.summary||item.text}</p>}{item.items&&<ul>{item.items.map(text=><li key={text}>{text}</li>)}</ul>}{type==='solutions'&&<Link className="under-link" to={`/solutions/${item.slug}`}>자세히 보기<ArrowRight size={15}/></Link>}</article>)}</div></section></>;
 }
 
-function Contact({page}){
-  const [sent,setSent]=useState(false);
-  return <><Hero page={page} eyebrow="CONTACT"/><section className="wrap section contact-grid">
-    <div><h2>도입·협업·제휴 문의</h2><p>스마트팜 구축, 교육 프로그램, 공공사업, ESG 협업, 투자와 관련한 문의를 기다립니다.</p></div>
-    <form onSubmit={event=>{event.preventDefault();setSent(true)}}>
-      <label>기관명<input required/></label>
-      <label>담당자명<input required/></label>
-      <label>이메일<input required type="email"/></label>
-      <label>문의 내용<textarea required/></label>
-      <label className="agree"><input required type="checkbox"/> 개인정보 수집 및 이용에 동의합니다.</label>
-      <button className="primary">{page.button}<Send size={16}/></button>
-      {sent&&<p className="sent">문의가 접수되었습니다.</p>}
-    </form>
-  </section></>;
+function InfoPage({page,children}){
+  return <><Hero page={page}/><section className="wrap section"><div className="prose">{children}</div></section></>;
+}
+
+const solutionPaths=Object.fromEntries(solutions.map(item=>[`/solutions/${item.slug}`,item]));
+solutionPaths['/solutions/smart-farm']=solutionPaths['/solutions/hardware'];
+solutionPaths['/platform']=solutionPaths['/solutions/platform'];
+solutionPaths['/education']=solutionPaths['/solutions/program'];
+solutionPaths['/soopdok']=solutionPaths['/solutions/soopdok'];
+
+function PublicSite({path}){
+  const content=usePublishedContent();
+  const pages=content.pages;
+  const solution=Object.hasOwn(solutionPaths,path)?solutionPaths[path]:null;
+  const key=solution?'solutions':path==='/'?'home':path.slice(1);
+  const page=Object.hasOwn(pages,key)?pages[key]:null;
+  const showPicnico=pages.picnico.visible;
+  let view;
+
+  if(!page){
+    view=<InfoPage page={{title:'페이지를 찾을 수 없어요',description:'주소가 바뀌었거나 없는 페이지입니다.'}}><Link className="under-link" to="/">홈으로 돌아가기<ArrowRight size={16}/></Link></InfoPage>;
+  }else if(!page.visible&&key!=='home'){
+    view=<Hero page={{title:'공개 준비 중',description:'이 페이지는 현재 공개 준비 중입니다.'}}/>;
+  }else if(solution){
+    view=<InfoPage page={{title:solution.title,description:solution.text}}><Link className="under-link" to="/solutions">교육 솔루션 전체 보기<ArrowRight size={16}/></Link></InfoPage>;
+  }else{
+    switch(key){
+      case 'home': view=<Home pages={pages}/>; break;
+      case 'picnico': view=<Picnico page={page}/>; break;
+      case 'about': view=<InfoPage page={page}><h2>퍼스트팜이 하는 일</h2><ul>{business.map(item=><li key={item.slug}><strong>{item.title}</strong> · {item.summary}</li>)}</ul><Link className="under-link" to="/business">사업영역 보기<ArrowRight size={16}/></Link></InfoPage>; break;
+      case 'contact': view=<InfoPage page={page}><p>기업 문의를 위한 온라인 접수는 준비 중입니다.</p>{showPicnico&&<Link className="under-link" to="/picnico">피크니코 체험·예약 안내<ArrowRight size={16}/></Link>}</InfoPage>; break;
+      case 'projects': view=<InfoPage page={page}><p>현재 공개된 프로젝트가 없습니다.</p></InfoPage>; break;
+      case 'news': view=<InfoPage page={page}><p>현재 공개된 소식이 없습니다.</p></InfoPage>; break;
+      case 'ir': view=<InfoPage page={page}><p>현재 공개된 IR 자료가 없습니다.</p></InfoPage>; break;
+      default: view=<Listing page={page} type={key}/>;
+    }
+  }
+  return <Layout showPicnico={showPicnico}>{view}</Layout>;
 }
 
 function App(){
-  const path=usePath();
-  if(path==='/admin') return <AdminConsole/>;
-
-  const content=usePublishedContent();
-  const pages=content.pages;
-  const key=path==='/'?'home':path.split('/')[1]||'home';
-  const page=pages[key]||pages.contact;
-  if(!page.visible&&key!=='home') return <Layout><Hero page={{...page,title:'공개 준비 중',description:'이 페이지는 현재 공개 준비 중입니다.'}}/></Layout>;
-
-  const view=key==='home'?<Home pages={pages}/>:key==='contact'?<Contact page={page}/>:<Listing page={page} type={key}/>;
-  return <Layout>{view}</Layout>;
+  const path=usePath().replace(/\/+$/,'')||'/';
+  return path==='/admin'?<AdminConsole/>:<PublicSite path={path}/>;
 }
 
 createRoot(document.getElementById('root')).render(<App/>);

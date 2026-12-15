@@ -40,7 +40,11 @@ export default async function handler(request, response) {
     return jsonResponse(response, 500, {error: 'Vercel 환경변수 GITHUB_TOKEN이 필요합니다.'});
   }
 
-  if (process.env.ADMIN_PASSWORD && request.body?.password !== process.env.ADMIN_PASSWORD) {
+  if (!process.env.ADMIN_PASSWORD) {
+    return jsonResponse(response, 503, {error: '관리자 게시 설정이 완료되지 않았습니다.'});
+  }
+
+  if (request.body?.password !== process.env.ADMIN_PASSWORD) {
     return jsonResponse(response, 401, {error: '관리자 비밀번호가 올바르지 않습니다.'});
   }
 

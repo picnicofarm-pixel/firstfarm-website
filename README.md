@@ -21,6 +21,7 @@ npm.cmd run build
 - `/about` 회사소개
 - `/business` 사업영역
 - `/solutions` 솔루션
+- `/picnico` 피크니코 소개 및 네이버 플레이스
 - `/solutions/smart-farm`, `/platform`, `/education`, `/soopdok` 솔루션 상세
 - `/projects` 프로젝트
 - `/partnership` 파트너십
@@ -31,7 +32,7 @@ npm.cmd run build
 
 ## 콘텐츠 저장
 
-현재 관리자 데이터는 `src/services/contentRepository.js`를 통해 브라우저 `localStorage`에 저장됩니다. 실제 운영 시 해당 저장소 구현을 Supabase, Firebase 또는 자체 API 호출로 교체하면 여러 기기에서 로그인 기반으로 콘텐츠를 관리할 수 있습니다.
+관리자 임시 편집 내용은 브라우저 `localStorage`에 저장됩니다. 공개 콘텐츠를 게시하려면 Vercel 환경 변수 `ADMIN_PASSWORD`, `GITHUB_TOKEN`을 설정해야 합니다. 게시하면 `public/site-content.json`이 GitHub에 저장되고 연결된 Vercel 프로젝트에서 다시 배포됩니다.
 
 ## 콘텐츠 원칙
 

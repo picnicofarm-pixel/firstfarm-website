@@ -1,0 +1,88 @@
+.picnico {
+  --picnico-berry: #a52d49;
+  background: #fff0e9;
+  color: #5f2134;
+  padding: clamp(56px, 8vw, 108px) 0;
+}
+
+.picnico-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 84px);
+}
+
+.picnico-name {
+  color: var(--picnico-berry);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1.1rem;
+}
+
+.picnico-name span {
+  margin-left: 0.5rem;
+  font: italic 1.2rem Georgia, serif;
+}
+
+.picnico h1,
+.picnico h2 {
+  font-family: 'Nanum Myeongjo', 'Noto Serif KR', 'Noto Serif CJK KR', serif;
+  font-size: clamp(36px, 5vw, 72px);
+  letter-spacing: -0.06em;
+  line-height: 1.22;
+  white-space: pre-line;
+  word-break: keep-all;
+  margin: 0 0 20px;
+}
+
+.picnico-description {
+  color: #624c48;
+  font-size: 1rem;
+  line-height: 1.9;
+  word-break: keep-all;
+  max-width: 32ch;
+  margin-bottom: 26px;
+}
+
+.picnico-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 2rem;
+  background: var(--picnico-berry);
+  color: #fffaf0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.picnico-action:hover { background: #84223a; }
+.picnico-action:focus-visible { outline: 3px solid var(--picnico-berry); outline-offset: 4px; }
+
+.picnico-photo { position: relative; margin: 0; }
+.picnico-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 70px 16px 16px 16px;
+  box-shadow: 0 16px 40px #9d30441a;
+}
+
+.picnico-photo figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 9px;
+  border-radius: 1rem;
+  color: #fff;
+  background: #5f2134;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .picnico-inner { grid-template-columns: 1fr; }
+  .picnico-photo img { border-top-left-radius: 42px; }
+}

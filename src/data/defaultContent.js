@@ -46,6 +46,16 @@ export const defaultContent = {
       image: '',
       alt: ''
     },
+    picnico: {
+      name: '피크니코',
+      visible: true,
+      title: '딸기빛으로 물든\n느긋한 피크닉',
+      description: '딸기처럼 싱그러운 하루, 초록 곁에서 잠시 쉬어 가요. 피크니코는 퍼스트팜의 농장 피크닉·체험 브랜드입니다.',
+      button: '네이버에서 체험 일정 보기',
+      bookingUrl: 'https://map.naver.com/p/entry/place/1803293331',
+      image: '/images/picnico/strawberry-picnic.webp',
+      alt: '분홍 체크 돗자리 위에 놓인 딸기와 바구니'
+    },
     projects: {
       name: '프로젝트',
       visible: true,
